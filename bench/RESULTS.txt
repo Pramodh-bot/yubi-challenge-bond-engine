@@ -1,0 +1,39 @@
+# bondengine benchmark
+engine    1.0.0
+python    3.12.3 (CPython)
+numpy     2.5.5
+os        Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39
+cpu       Intel(R) Xeon(R) Processor @ 2.30GHz  (2 logical cores)
+ram       7.8 GiB
+data      synthetic, seed 20261205, mixed fixed/zero/FRN/amortizing/callable, all day counts
+started   2026-12-05 21:38:14 IST
+
+## Latency
+exact path, per bond (n=2000, cold schedule cache, 1 thread):
+  p50     584.7 us   p95    2737.8 us   p99    5891.3 us   mean    1137.1 us
+exact path, per bond (same bonds again, warm schedule cache):
+  p50     444.1 us   p95    1761.9 us   p99    3522.7 us   mean     609.2 us
+fast path, batch of 1 (n=500, warm cache):
+  p50     253.4 us   p95     885.7 us   p99    2212.1 us
+
+## Throughput (distinct term sheets, cold schedule cache)
+path         n  workers   seconds    bonds/s  sha256 (first 16)
+exact     1000        1      0.98      1,018  2fcee59fb4d62ff9
+exact     1000        2      0.68      1,481  2fcee59fb4d62ff9
+fast      1000        1      0.66      1,514  c1fe8c231ff13f5b
+fast      1000        2      0.43      2,337  c1fe8c231ff13f5b
+exact    10000        1     10.63        941  52a7e4071aa95a79
+exact    10000        2      5.49      1,823  52a7e4071aa95a79
+fast     10000        1      6.45      1,551  a6af4ef3cbb9028e
+fast     10000        2      3.62      2,760  a6af4ef3cbb9028e
+exact   100000        1     99.00      1,010  fdd28126552a3ebf
+exact   100000        2     51.79      1,931  fdd28126552a3ebf
+fast    100000        1     62.77      1,593  c3a5772f5ce6a345
+fast    100000        2     34.70      2,882  c3a5772f5ce6a345
+identical output across worker counts for every (path, n): True
+
+## Throughput with repeated term sheets (schedule cache hits)
+exact   100000 quotes on 2000 bonds, 2 workers:   34.75s      2,878 bonds/s  (99950 ok)
+fast    100000 quotes on 2000 bonds, 2 workers:   16.66s      6,004 bonds/s  (99950 ok)
+
+total benchmark time 344.8s
