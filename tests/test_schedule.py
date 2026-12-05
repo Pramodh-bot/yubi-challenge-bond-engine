@@ -207,7 +207,8 @@ def test_periods_tile_without_gaps_or_overlaps(sp: ScheduleSpec) -> None:
         for p in ps:
             total = CTX.add(total, p.year_fraction)
         whole = year_fraction(sp.day_count, ps[0].accrual_start, ps[-1].accrual_end)
-        assert abs(CTX.subtract(total, whole)) < Decimal("1e-30")
+        # 34 significant digits on totals up to ~40 years: allow last-digit rounding per period.
+        assert abs(CTX.subtract(total, whole)) < Decimal("1e-28")
 
 
 @settings(max_examples=200, deadline=None)

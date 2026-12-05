@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import calendar as _pycal
 from datetime import date
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from enum import Enum
 
 from bondengine.numeric import CTX
@@ -35,13 +35,14 @@ class DayCount(str, Enum):
     ACT_ACT_ISDA = "ACT/ACT ISDA"
 
 
+_ZERO = Decimal(0)
 _D360 = Decimal(360)
 _D365 = Decimal(365)
 _D366 = Decimal(366)
 
 
 def _is_last_day_of_feb(d: date) -> bool:
-    return d.month == 2 and d.day == _pycal.monthrange(d.year, 2)[1]
+    return d.month == 2 and d.day == (29 if _pycal.isleap(d.year) else 28)
 
 
 def day_count_days(convention: DayCount, start: date, end: date) -> int:
@@ -75,26 +76,25 @@ def year_fraction(convention: DayCount, start: date, end: date) -> Decimal:
     if end < start:
         raise ValueError(f"year_fraction: end {end} is before start {start}")
     if start == end:
-        return Decimal(0)
-    with localcontext(CTX):
-        if convention is DayCount.ACT_360:
-            return Decimal((end - start).days) / _D360
-        if convention is DayCount.ACT_365F:
-            return Decimal((end - start).days) / _D365
-        if convention is DayCount.ACT_ACT_ISDA:
-            return _act_act_isda(start, end)
-        return Decimal(day_count_days(convention, start, end)) / _D360
+        return _ZERO
+    if convention is DayCount.ACT_360:
+        return CTX.divide(Decimal((end - start).days), _D360)
+    if convention is DayCount.ACT_365F:
+        return CTX.divide(Decimal((end - start).days), _D365)
+    if convention is DayCount.ACT_ACT_ISDA:
+        return _act_act_isda(start, end)
+    return CTX.divide(Decimal(day_count_days(convention, start, end)), _D360)
 
 
 def _act_act_isda(start: date, end: date) -> Decimal:
     """ISDA 4.16(b): days falling in leap years / 366 + days in non-leap years / 365."""
-    total = Decimal(0)
+    total = _ZERO
     cur = start
     while cur < end:
         year_end = date(cur.year + 1, 1, 1)
         seg_end = end if end < year_end else year_end
         denom = _D366 if _pycal.isleap(cur.year) else _D365
-        total += Decimal((seg_end - cur).days) / denom
+        total = CTX.add(total, CTX.divide(Decimal((seg_end - cur).days), denom))
         cur = seg_end
     return total
 

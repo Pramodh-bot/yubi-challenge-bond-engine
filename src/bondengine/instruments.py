@@ -32,7 +32,7 @@ from enum import Enum
 
 from bondengine.errors import InputValidationError, SettlementError
 from bondengine.numeric import CTX, HUNDRED, ZERO
-from bondengine.schedule import Schedule, ScheduleSpec, generate_schedule
+from bondengine.schedule import Period, Schedule, ScheduleSpec, generate_schedule
 
 
 class FlowKind(str, Enum):
@@ -136,20 +136,18 @@ class Bond:
     def _amort_map(self) -> dict[date, Decimal]:
         return dict(self.amortization)
 
-    def _coupon(self, k: int, notional: Decimal) -> Decimal:
-        """Coupon paid at the end of period ``k`` on ``notional`` (notional is already per 100)."""
-        p = self.schedule.periods[k]
+    def _coupon(self, p: Period, notional: Decimal) -> Decimal:
+        """Coupon paid at the end of period ``p`` on ``notional`` (notional is already per 100)."""
         if self.floating is None:
             return notional * self.coupon_rate / self.frequency * p.period_fraction
         rate = self.floating.index_forward + self.floating.spread
         return notional * max(ZERO, rate) * p.year_fraction
 
-    def _coupon_for_current(self, k: int, notional: Decimal) -> Decimal:
+    def _coupon_for_current(self, p: Period, notional: Decimal) -> Decimal:
         if self.floating is not None and self.floating.current_fixing is not None:
-            p = self.schedule.periods[k]
             rate = self.floating.current_fixing + self.floating.spread
             return notional * max(ZERO, rate) * p.year_fraction
-        return self._coupon(k, notional)
+        return self._coupon(p, notional)
 
     # ------------------------------------------------------------------ cash flows
     def cashflows(self, settle: date, call_date: date | None = None) -> CashflowStream:
@@ -193,7 +191,7 @@ class Bond:
                 raise SettlementError(
                     f"{self.id}: settlement {settle} is after the final record date {cur.record_date}"
                 )
-            c0 = self._coupon_for_current(k0, outstanding)
+            c0 = self._coupon_for_current(cur, outstanding)
             if cur.period_fraction > 0:
                 accrued = c0 * af / cur.period_fraction
                 if ex:
@@ -211,7 +209,7 @@ class Bond:
                 if k > k0:
                     t = t + p.period_fraction
                     pending = pending + p.period_fraction
-                coupon = c0 if k == k0 else self._coupon(k, notional)
+                coupon = c0 if k == k0 else self._coupon(p, notional)
                 principal = ZERO
                 kind = FlowKind.PRINCIPAL
                 if k == last:

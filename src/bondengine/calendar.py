@@ -15,7 +15,6 @@ as data from the official exchange/RBI circular for the year.
 
 from __future__ import annotations
 
-import calendar as _pycal
 import csv
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -153,8 +152,18 @@ def add_business_days(d: date, n: int, cal: HolidayCalendar) -> date:
     return cur
 
 
+_DAYS_IN_MONTH = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+
+def days_in_month(year: int, month: int) -> int:
+    """Days in ``month`` of ``year`` (Gregorian), without calendar.monthrange's weekday work."""
+    if month == 2 and (year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)):
+        return 29
+    return _DAYS_IN_MONTH[month - 1]
+
+
 def is_month_end(d: date) -> bool:
-    return d.day == _pycal.monthrange(d.year, d.month)[1]
+    return d.day == days_in_month(d.year, d.month)
 
 
 def add_months(d: date, months: int, roll_day: int, eom: bool) -> date:
@@ -165,7 +174,7 @@ def add_months(d: date, months: int, roll_day: int, eom: bool) -> date:
     total = d.year * 12 + (d.month - 1) + months
     y, m = divmod(total, 12)
     m += 1
-    last = _pycal.monthrange(y, m)[1]
+    last = days_in_month(y, m)
     if eom:
         return date(y, m, last)
     return date(y, m, min(roll_day, last))

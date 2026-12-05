@@ -28,5 +28,5 @@ packages = ["src/bondengine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+addopts = "--strict-markers"
 markers = ["slow: long-running tests"]

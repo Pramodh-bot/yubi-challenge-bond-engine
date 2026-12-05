@@ -88,8 +88,13 @@ def test_zero_coupon_closed_form(issue, years, f, dc, y, offset) -> None:
     sch = b.schedule
     k = sch.period_index(settle)
     p = sch.periods[k]
-    # Independent time computation: unaccrued fraction of current period + whole periods after it.
-    w = CTX.divide(year_fraction(dc, settle, p.accrual_end), year_fraction(dc, p.accrual_start, p.accrual_end))
+    # Independent time computation: unaccrued fraction of the current period (1 - accrued
+    # fraction, i.e. "E - A" days; for 30/360 US this differs from DCF(settle, next)/E because
+    # that convention is not additive) + whole periods after it.
+    w = CTX.subtract(
+        1,
+        CTX.divide(year_fraction(dc, p.accrual_start, settle), year_fraction(dc, p.accrual_start, p.accrual_end)),
+    )
     n_after = len(sch.periods) - 1 - k
     ft = CTX.add(w, D(n_after))
     expected = CTX.divide(D(100), CTX.power(CTX.add(1, CTX.divide(y, D(f))), ft))
@@ -102,7 +107,10 @@ def test_dirty_equals_clean_plus_accrued_and_accrual_path(issue, years, rate, f,
     assume(issue.day <= 28)
     b = regular_bond(issue, years, rate, f, dc)
     per = b.schedule.periods[0]
-    coupon = CTX.divide(CTX.multiply(D(100), rate), D(f))
+    # The first period can be a stub (e.g. EOM rule: issue 28 Feb 2000, maturity 28 Feb 2001
+    # rolls to 29 Feb 2000), so scale the coupon by its period fraction.
+    full = CTX.divide(CTX.multiply(D(100), rate), D(f))
+    coupon = CTX.multiply(full, per.period_fraction)
     prev = D(-1)
     d = per.accrual_start
     while d < per.accrual_end:
@@ -114,14 +122,14 @@ def test_dirty_equals_clean_plus_accrued_and_accrual_path(issue, years, rate, f,
         assert s.accrued >= prev  # non-decreasing inside the period
         # Continuity: one calendar day adds at most 3 accrual days (30/360 counts 28 Feb -> 1 Mar
         # as 3 days) out of a period of at least 28 days.
-        assert s.accrued - max(prev, D(0)) <= coupon * 3 / 28 + D("1e-20")
+        assert s.accrued - max(prev, D(0)) <= full * 3 / 28 + D("1e-20")
         prev = s.accrued
         d += timedelta(days=1)
     # Accrued resets to exactly 0 on the next coupon date (if the bond is still alive).
     if len(b.schedule.periods) > 1:
         assert b.cashflows(per.accrual_end).accrued == 0
     # Just before the coupon date the accrued is within one day of a full coupon.
-    assert coupon - b.cashflows(per.accrual_end - timedelta(days=1)).accrued <= coupon * 3 / 28
+    assert coupon - b.cashflows(per.accrual_end - timedelta(days=1)).accrued <= full * 3 / 28
 
 
 @given(issues, st.integers(1, 100), rates, freqs, dcs, yields, st.integers(0, 40000))
@@ -148,6 +156,8 @@ def test_fabozzi_textbook_bond() -> None:
     b = make_bond(issue=date(2020, 1, 15), maturity=date(2040, 1, 15), rate="0.09")
     s = b.cashflows(date(2020, 1, 15))
     assert abs(clean_price(s, D("0.12")) - D("77.4306")) < D("0.00005")
+    # Exact closed form 4.5 * (1 - 1.06^-40) / 0.06 + 100 * 1.06^-40:
+    assert abs(clean_price(s, D("0.12")) - D("77.43055469271264513109469392532")) < D("1e-27")
     y, _ = yield_from_clean(s, D("77.4306"))
     assert abs(y - D("0.12")) < D("1e-6")
 

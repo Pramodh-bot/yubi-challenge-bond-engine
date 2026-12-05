@@ -40,6 +40,7 @@ from bondengine.errors import ScheduleError
 from bondengine.numeric import CTX
 
 VALID_FREQUENCIES = (1, 2, 4, 12)
+_ONE = Decimal(1)
 
 
 class StubType(str, Enum):
@@ -269,17 +270,28 @@ def generate_schedule(spec: ScheduleSpec) -> Schedule:
                 anchor_end = False
             else:
                 anchor_end = backward
-            pcs = _pieces(acc_a, acc_b, anchor_end, roll, eomf, m)
-            pf = sum(
-                (year_fraction(dc, p.start, p.end) / year_fraction(dc, p.ref_start, p.ref_end)
-                 for p in pcs),
-                Decimal(0),
-            )
-            regular = (
-                len(pcs) == 1 and pcs[0].start == pcs[0].ref_start and pcs[0].end == pcs[0].ref_end
-            )
-            if regular:
-                pf = Decimal(1)
+            # Fast check for the common case: a full regular period on the roll cycle.
+            if (
+                acc_a == a
+                and acc_b == b
+                and _on_cycle(b, roll, eomf)
+                and add_months(b, -m, roll, eomf) == a
+            ):
+                pcs = (Piece(a, b, a, b),)
+                regular = True
+                pf = _ONE
+            else:
+                pcs = _pieces(acc_a, acc_b, anchor_end, roll, eomf, m)
+                regular = (
+                    len(pcs) == 1
+                    and pcs[0].start == pcs[0].ref_start
+                    and pcs[0].end == pcs[0].ref_end
+                )
+                pf = _ONE if regular else sum(
+                    (year_fraction(dc, p.start, p.end) / year_fraction(dc, p.ref_start, p.ref_end)
+                     for p in pcs),
+                    Decimal(0),
+                )
             if spec.ex_coupon_days:
                 rec = adjust(
                     pay - timedelta(days=spec.ex_coupon_days),
