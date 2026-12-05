@@ -1,0 +1,32 @@
+[project]
+name = "bondengine"
+version = "1.0.0"
+description = "Deterministic, high-precision bond pricing engine (Yubi Engineering Campus Challenge, Problem 1)"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "numpy==2.5.5",
+    "pydantic==2.14.4",
+    "typer==0.29.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "hypothesis==6.170.28",
+]
+
+[project.scripts]
+bondengine = "bondengine.cli:app"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bondengine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["slow: long-running tests"]
