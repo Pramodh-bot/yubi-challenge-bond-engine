@@ -119,7 +119,7 @@ invariant listed in `SUBMISSION.md` section 5. `make test` runs all of them in a
 ## Layout
 
 ```
-src/bondengine/   daycount calendar schedule instruments pricing solver curve risk(in pricing)
+src/bondengine/   daycount calendar schedule instruments pricing risk solver curve
                   elasticity fastpath batch models sample api cli numeric errors
 tests/            one module per area + conftest.py (bond factory)
 bench/bench.py    benchmark; bench/RESULTS.txt holds the last measured run
