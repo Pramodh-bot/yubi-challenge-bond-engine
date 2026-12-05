@@ -36,3 +36,13 @@ fix. Entries are added only when a failure actually happened.
   whose fraction is exactly 0 (the convention maps D2 = 31 to 30 when D1 = 30).
 * **Fix:** the convention is right and the invariant was wrong. The test now asserts `> 0` for
   ACT conventions and `>= 0` for 30/360 conventions, and the case is listed in SUBMISSION.md.
+
+## 4. Coupons 100x too small (P2)
+
+* **What the AI wrote:** `coupon = notional * rate / f * period_fraction / 100`. Notional is already
+  expressed per 100 of face, so the extra `/ 100` made every coupon 100x too small.
+* **How it was caught:** the first run of the par-bond property (`coupon == yield` => clean = 100 on
+  coupon dates) failed immediately: a 1-year 0.05% annual bond priced at 99.9505 instead of 100.
+  Printing the cash flows showed a coupon of 0.0005 instead of 0.05.
+* **Fix:** removed the stray division in the fixed and floating coupon formulas. The par invariant
+  and the Fabozzi textbook value (77.4306) now both pass.
