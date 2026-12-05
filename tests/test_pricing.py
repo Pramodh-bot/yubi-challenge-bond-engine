@@ -13,13 +13,12 @@ from hypothesis import strategies as st
 from bondengine.daycount import DayCount, year_fraction
 from bondengine.errors import InputValidationError, SettlementError, YieldNotBracketedError
 from bondengine.numeric import CTX
+from bondengine.risk import risk_analytic, risk_bumped
 from bondengine.pricing import (
     clean_price,
     dirty_price,
     quote_from_clean,
     quote_from_yield,
-    risk_analytic,
-    risk_bumped,
     yield_from_clean,
     yield_from_dirty,
 )

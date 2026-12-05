@@ -8,7 +8,7 @@ where ``T_k`` is the time of cash flow ``k`` in coupon periods from settlement (
 On a coupon date of a regular bond with ``y == coupon rate`` this gives exactly 100 (par), and for
 a zero-coupon bond ``100 / (1 + y/f) ** (f * t)`` with ``t = T / f`` years.
 
-``clean = dirty - accrued``. All arithmetic is Decimal in ``numeric.CTX``; nothing is rounded
+``clean = dirty - accrued``. Risk measures live in ``risk.py``. All arithmetic is Decimal in ``numeric.CTX``; nothing is rounded
 until a value leaves the public API.
 """
 
@@ -21,6 +21,7 @@ from decimal import Decimal, localcontext
 from bondengine.errors import InputValidationError
 from bondengine.instruments import Bond, CashflowStream
 from bondengine.numeric import CTX, ONE, ZERO
+from bondengine.risk import Risk, risk_analytic
 from bondengine.solver import solve_decreasing
 
 #: Yield search range (annual rate, compounding at the coupon frequency).
@@ -101,46 +102,6 @@ def yield_from_clean(
 ) -> tuple[Decimal, int]:
     with localcontext(CTX):
         return yield_from_dirty(stream, clean + stream.accrued, guess)
-
-
-@dataclass(frozen=True)
-class Risk:
-    """Yield risk measures. Durations in years; convexity in years^2; DV01 per 100 face."""
-
-    macaulay_duration: Decimal
-    modified_duration: Decimal
-    convexity: Decimal
-    dv01: Decimal
-
-
-BP = Decimal("0.0001")
-
-
-def risk_analytic(stream: CashflowStream, y: Decimal) -> Risk:
-    """Closed-form risk from the price derivatives.
-
-    * modified duration = -P'/P
-    * Macaulay duration = modified x (1 + y/f) = sum(t_k PV_k) / P with t_k = T_k / f
-    * convexity = P''/P
-    * DV01 = -P' x 1bp (dirty price change for a 1bp fall in yield)
-    """
-    with localcontext(CTX):
-        p, d1, d2 = price_and_derivatives(stream, y)
-        mod = -d1 / p
-        mac = mod * (ONE + y / stream.frequency)
-        return Risk(mac, mod, d2 / p, -d1 * BP)
-
-
-def risk_bumped(stream: CashflowStream, y: Decimal, h: Decimal = Decimal("1e-7")) -> Risk:
-    """Bump-and-reprice (central differences) for cross-checking ``risk_analytic``."""
-    with localcontext(CTX):
-        p0 = dirty_price(stream, y)
-        pu = dirty_price(stream, y + h)
-        pd = dirty_price(stream, y - h)
-        d1 = (pu - pd) / (2 * h)
-        d2 = (pu - 2 * p0 + pd) / (h * h)
-        mod = -d1 / p0
-        return Risk(mod * (ONE + y / stream.frequency), mod, d2 / p0, -d1 * BP)
 
 
 # ---------------------------------------------------------------------- bond-level helpers

@@ -13,14 +13,13 @@ from hypothesis import strategies as st
 from bondengine.daycount import DayCount
 from bondengine.errors import InputValidationError, SettlementError
 from bondengine.instruments import FloatingLeg, FlowKind
+from bondengine.risk import risk_analytic, risk_bumped
 from bondengine.pricing import (
     clean_price,
     dirty_price,
     price_to_worst,
     quote_from_clean,
     quote_from_yield,
-    risk_analytic,
-    risk_bumped,
     yield_from_dirty,
     yield_to_worst,
 )
