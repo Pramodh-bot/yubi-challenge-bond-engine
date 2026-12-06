@@ -209,8 +209,8 @@ def generate_cmd(
 @app.command()
 def demo(
     out: Annotated[Path, typer.Option(help="Directory for generated data and results")] = Path("data/samples"),
-    n_exact: Annotated[int, typer.Option(help="Bonds priced on the exact Decimal path")] = 10000,
-    n_fast: Annotated[int, typer.Option(help="Bonds priced on the float fast path")] = 100000,
+    n_exact: Annotated[int, typer.Option(help="Bonds priced on the exact Decimal path")] = 4000,
+    n_fast: Annotated[int, typer.Option(help="Bonds priced on the float fast path")] = 30000,
     seed: Annotated[int, typer.Option(help="Random seed")] = 20261205,
     workers: Annotated[int, typer.Option(help="Worker processes (0 = all cores)")] = 0,
 ) -> None:

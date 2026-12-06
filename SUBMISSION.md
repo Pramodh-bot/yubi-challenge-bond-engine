@@ -75,7 +75,7 @@ bonds (`bench/RESULTS.txt`):
 | 100k distinct, 2 cores | 1,931 bonds/s | 2,882 bonds/s |
 | 100k quotes on 2k bonds, 2 cores | 2,878 bonds/s | 6,004 bonds/s |
 
-The `make run` demo takes about 80 s.
+The `make run` demo (4k exact + 30k fast) took 36 s here; 100k runs are in `make bench`.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

@@ -19,18 +19,19 @@ docker build -t bondengine . && docker run --rm bondengine     # runs `make test
 ```
 
 `make run` needs [uv](https://docs.astral.sh/uv/) (`pip install uv==0.11.32`) and Python 3.12;
-uv installs the exact versions in `uv.lock`. On a 2-core machine the demo takes about 80 s
-(see `bench/RESULTS.txt` for measured numbers and the environment).
+uv installs the exact versions in `uv.lock`. The demo is sized to finish well inside the
+3-minute limit (measured times below); the 100k-bond runs live in `make bench`
+(`bench/RESULTS.txt`).
 
 Windows: use the Docker command, or run `make` from Git Bash / WSL.
 
 ## What the demo does
 
-1. Generates 100,000 seeded synthetic bonds (fixed, zero, FRN, amortizing, callable; every day
+1. Generates 30,000 seeded synthetic bonds (fixed, zero, FRN, amortizing, callable; every day
    count, frequency, stub type and business-day convention), a zero curve and an order book.
 2. Prints a single-bond report (price, accrued, yield, durations, convexity, DV01).
-3. Prices 10,000 bonds on the exact Decimal path across all cores, with Z-spreads.
-4. Prices 100,000 bonds on the float64 fast path.
+3. Prices 4,000 bonds on the exact Decimal path across all cores, with Z-spreads.
+4. Prices 30,000 bonds on the float64 fast path (100k-bond runs: `make bench`).
 5. Checks fast-vs-exact parity on the overlapping bonds.
 6. Re-prices 2,000 bonds shuffled with a different worker count and compares SHA-256 digests.
 7. Shows malformed inputs being rejected with typed errors.
