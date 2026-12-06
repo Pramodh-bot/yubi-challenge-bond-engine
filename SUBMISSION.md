@@ -1,9 +1,12 @@
 # Problem 1 – High-Precision Bond Pricing Engine
 
 **Candidate Name:** Pramodh A
+
 **Institution & Roll Identifier:** VIT Vellore | 23BBS0013
+
 **GitHub Repository Link:** https://github.com/Pramodh-bot/yubi-challenge-bond-engine
-**Target Commit Hash:** [COMMIT SHA]
+
+**Target Commit Hash:** given in the submission message (self-referential)
 
 ## 1. Problem Definition
 
@@ -75,7 +78,7 @@ bonds (`bench/RESULTS.txt`):
 | 100k distinct, 2 cores | 1,931 bonds/s | 2,882 bonds/s |
 | 100k quotes on 2k bonds, 2 cores | 2,878 bonds/s | 6,004 bonds/s |
 
-`make run` (4k exact + 30k fast) took 36 s here.
+`make run` took 36 s here.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -95,7 +98,7 @@ Remediation:
 
 ## 8. AI Assistance Audit Log
 
-Built with Claude (Anthropic). `docs/ai_log.md` records six real defects, all caught by tests:
+Built with Claude (Anthropic). `docs/ai_log.md` records six real defects, all test-caught:
 - A stray `/100` made every coupon 100× too small. The par-bond invariant caught it.
 - Adjusted periods could collapse to zero length. Hypothesis shrank this to a 1-day weekend bond.
 - A wrong assumption that 30/360 is additive.
