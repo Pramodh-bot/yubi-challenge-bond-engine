@@ -1,7 +1,7 @@
-﻿# Problem 1 – High-Precision Bond Pricing Engine
+# Problem 1 – High-Precision Bond Pricing Engine
 
-**Candidate Name:** [FULL NAME]
-**Institution & Roll Identifier:** [COLLEGE | ROLL NO]
+**Candidate Name:** Pramodh A
+**Institution & Roll Identifier:** VIT Vellore | 23BBS0013
 **GitHub Repository Link:** https://github.com/Pramodh-bot/yubi-challenge-bond-engine
 **Target Commit Hash:** [COMMIT SHA]
 
