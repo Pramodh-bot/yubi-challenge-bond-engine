@@ -1,8 +1,8 @@
-# Problem 1 – High-Precision Bond Pricing Engine
+﻿# Problem 1 – High-Precision Bond Pricing Engine
 
 **Candidate Name:** [FULL NAME]
 **Institution & Roll Identifier:** [COLLEGE | ROLL NO]
-**GitHub Repository Link:** [REPO URL]
+**GitHub Repository Link:** https://github.com/Pramodh-bot/yubi-challenge-bond-engine
 **Target Commit Hash:** [COMMIT SHA]
 
 ## 1. Problem Definition
